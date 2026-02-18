@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherGlass — Live Weather Dashboard</title>
+  <meta name="description"
+    content="A beautiful glassmorphic weather dashboard showing current, historical, and marine weather data for any location worldwide." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================
+       CSS Custom Properties — Theme Variables
+       ============================================ */
+    :root {
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 40px;
+      --space-2xl: 64px;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --transition-fast: 150ms ease;
+      --transition-base: 250ms ease;
+      --transition-slow: 400ms ease;
+      --glass-blur: blur(20px);
+      --glass-border-width: 1px;
+    }
+
+    /* DARK THEME */
+    [data-theme="dark"] {
+      --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 40%, #0d1b2a 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-bg-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --glass-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --text-primary: rgba(255, 255, 255, 0.95);
+      --text-secondary: rgba(255, 255, 255, 0.60);
+      --text-tertiary: rgba(255, 255, 255, 0.35);
+      --text-accent: #60a5fa;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.3);
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --input-border: rgba(255, 255, 255, 0.15);
+      --input-focus-border: rgba(96, 165, 250, 0.6);
+      --input-placeholder: rgba(255, 255, 255, 0.35);
+      --nav-bg: rgba(15, 12, 41, 0.75);
+      --nav-border: rgba(255, 255, 255, 0.08);
+      --tab-active-bg: rgba(59, 130, 246, 0.2);
+      --tab-active-border: rgba(59, 130, 246, 0.5);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --info: #60a5fa;
+      --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+    }
+
+    /* LIGHT THEME */
+    [data-theme="light"] {
+      --bg-gradient: linear-gradient(135deg, #dce8f5 0%, #e8f0fb 40%, #d4e4f7 100%);
+      --glass-bg: rgba(255, 255, 255, 0.50);
+      --glass-bg-hover: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-shadow: 0 8px 32px rgba(100, 130, 180, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --glass-shadow-hover: 0 16px 48px rgba(100, 130, 180, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text-primary: rgba(15, 23, 42, 0.95);
+      --text-secondary: rgba(15, 23, 42, 0.60);
+      --text-tertiary: rgba(15, 23, 42, 0.38);
+      --text-accent: #1d4ed8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-glow: rgba(37, 99, 235, 0.2);
+      --input-bg: rgba(255, 255, 255, 0.60);
+      --input-border: rgba(100, 130, 180, 0.25);
+      --input-focus-border: rgba(37, 99, 235, 0.5);
+      --input-placeholder: rgba(15, 23, 42, 0.35);
+      --nav-bg: rgba(255, 255, 255, 0.60);
+      --nav-border: rgba(100, 130, 180, 0.15);
+      --tab-active-bg: rgba(37, 99, 235, 0.12);
+      --tab-active-border: rgba(37, 99, 235, 0.4);
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --info: #2563eb;
+      --scrollbar-thumb: rgba(0, 0, 0, 0.15);
+    }
+
+    /* RESET */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background var(--transition-slow), color var(--transition-base);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background orbs */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    [data-theme="dark"] body::before {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+    }
+
+    [data-theme="dark"] body::after {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.10) 0%, transparent 70%);
+      bottom: -150px;
+      left: -100px;
+    }
+
+    [data-theme="light"] body::before {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+    }
+
+    [data-theme="light"] body::after {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+      bottom: -150px;
+      left: -100px;
+    }
+
+    #root {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* GLASS CARD */
+    .glass-card {
+      background: var(--glass-bg);
+      border: var(--glass-border-width) solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow);
+      transition: background var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .glass-card:hover {
+      background: var(--glass-bg-hover);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    .glass-card-sm {
+      border-radius: var(--radius-md);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--nav-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      padding: 0 var(--space-xl);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      transition: background var(--transition-base);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .navbar-brand-text {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .navbar-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: var(--glass-bg-hover);
+    }
+
+    .nav-tab.active {
+      background: var(--tab-active-bg);
+      border-color: var(--tab-active-border);
+      color: var(--text-accent);
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: all var(--transition-fast);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+
+    .theme-toggle:hover {
+      background: var(--glass-bg-hover);
+      box-shadow: 0 0 12px var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    /* MAIN LAYOUT */
+    .main-content {
+      flex: 1;
+      padding: var(--space-xl);
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* SEARCH */
+    .search-section {
+      margin-bottom: var(--space-xl);
+    }
+
+    .search-wrapper {
+      position: relative;
+      max-width: 520px;
+    }
+
+    .search-input-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-full);
+      padding: 10px 16px;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .search-input-container:focus-within {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-icon {
+      color: var(--text-tertiary);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 0.9375rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--input-placeholder);
+    }
+
+    .search-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 8px 20px;
+      font-family: var(--font-family);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .search-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .autocomplete-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      z-index: 50;
+      animation: dropdownIn 150ms ease;
+    }
+
+    @keyframes dropdownIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .autocomplete-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .autocomplete-item-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .autocomplete-item-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-left: auto;
+    }
+
+    /* CURRENT WEATHER */
+    .current-weather-hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-lg);
+      align-items: center;
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .current-location {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .current-temp {
+      font-size: clamp(4rem, 10vw, 7rem);
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .current-temp sup {
+      font-size: 0.35em;
+      font-weight: 400;
+      vertical-align: super;
+      color: var(--text-secondary);
+    }
+
+    .current-description {
+      font-size: 1.125rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      text-transform: capitalize;
+    }
+
+    .current-feels {
+      font-size: 0.875rem;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    .current-weather-icon {
+      font-size: clamp(4rem, 8vw, 6rem);
+      line-height: 1;
+      text-align: center;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .stat-card {
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-unit {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .stat-extra {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* HISTORICAL */
+    .historical-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+      flex-wrap: wrap;
+    }
+
+    .date-picker-wrapper {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      transition: border-color var(--transition-fast);
+    }
+
+    .date-picker-wrapper:focus-within {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .date-picker-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .date-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .date-input::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+    }
+
+    .fetch-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 24px;
+      font-family: var(--font-family);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .fetch-btn:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .fetch-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .historical-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* TABLE */
+    .hourly-table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+    }
+
+    .hourly-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .hourly-table th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--glass-border);
+      white-space: nowrap;
+    }
+
+    .hourly-table td {
+      padding: 10px 16px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--glass-border);
+      white-space: nowrap;
+    }
+
+    .hourly-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hourly-table tr:hover td {
+      background: var(--glass-bg-hover);
+    }
+
+    /* MARINE */
+    .marine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .marine-stat-card {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    .marine-icon {
+      font-size: 1.75rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .marine-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .marine-value {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .marine-unit {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .tide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .tide-card {
+      padding: var(--space-md);
+      text-align: center;
+    }
+
+    .tide-type {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .tide-time {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .tide-height {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* STATES */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2xl);
+      gap: var(--space-md);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--glass-border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .error-container,
+    .empty-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2xl);
+      gap: var(--space-md);
+      text-align: center;
+    }
+
+    .error-icon,
+    .empty-icon {
+      font-size: 2.5rem;
+    }
+
+    .empty-icon {
+      opacity: 0.4;
+      font-size: 3rem;
+    }
+
+    .error-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    .error-message,
+    .empty-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      max-width: 420px;
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      margin-bottom: var(--space-xl);
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* LOCATION INFO BAR */
+    .location-info-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .location-info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .location-info-item strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 3px;
+    }
+
+    /* ANIMATIONS */
+    .fade-in {
+      animation: fadeIn 300ms ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 0 var(--space-md);
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: var(--space-sm);
+        padding-bottom: var(--space-sm);
+        gap: var(--space-sm);
+      }
+
+      .navbar-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-tab {
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+      }
+
+      .main-content {
+        padding: var(--space-md);
+      }
+
+      .current-weather-hero {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg);
+      }
+
+      .current-weather-icon {
+        display: none;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .historical-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 480px) {
+
+      .stats-grid,
+      .marine-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel standalone for JSX transformation in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+
+    /* ============================================
+       API SERVICE
+       ============================================ */
+    const API_KEY = 'f7c220e8da170261a8b57b907ae4db8e';
+    const BASE_URL = 'http://api.weatherstack.com';
+
+    const buildUrl = (endpoint, params) => {
+      const url = new URL(`${BASE_URL}/${endpoint}`);
+      url.searchParams.set('access_key', API_KEY);
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+      });
+      return url.toString();
+    };
+
+    const handleResponse = async (res) => {
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.info || 'API error occurred');
+      return data;
+    };
+
+    const api = {
+      current: (query) => fetch(buildUrl('current', { query, units: 'm' })).then(handleResponse),
+      historical: (query, date) => fetch(buildUrl('historical', { query, historical_date: date, hourly: 1, interval: 3, units: 'm' })).then(handleResponse),
+      marine: (query) => fetch(buildUrl('marine', { query, units: 'm', tide: 'yes' })).then(handleResponse),
+      autocomplete: (query) => fetch(buildUrl('autocomplete', { query })).then(handleResponse),
+    };
+
+    /* ============================================
+       WEATHER ICON MAP
+       ============================================ */
+    const ICONS = {
+      113: '☀️', 116: '⛅', 119: '🌥️', 122: '☁️', 143: '🌫️',
+      176: '🌦️', 179: '🌨️', 182: '🌧️', 185: '🌧️', 200: '⛈️',
+      227: '❄️', 230: '🌨️', 248: '🌫️', 260: '🌫️', 263: '🌦️',
+      266: '🌧️', 281: '🌧️', 284: '🌧️', 293: '🌦️', 296: '🌧️',
+      299: '🌧️', 302: '🌧️', 305: '🌧️', 308: '🌧️', 311: '🌧️',
+      314: '🌧️', 317: '🌧️', 320: '🌧️', 323: '🌨️', 326: '❄️',
+      329: '❄️', 332: '❄️', 335: '❄️', 338: '❄️', 350: '🌨️',
+      353: '🌦️', 356: '🌧️', 359: '⛈️', 362: '🌧️', 365: '🌧️',
+      368: '🌨️', 371: '❄️', 374: '🌨️', 377: '🌨️', 386: '⛈️',
+      389: '⛈️', 392: '⛈️', 395: '⛈️',
+    };
+    const getIcon = (code) => ICONS[code] || '🌤️';
+
+    const getUVLabel = (uv) => {
+      if (uv <= 2) return 'Low';
+      if (uv <= 5) return 'Moderate';
+      if (uv <= 7) return 'High';
+      if (uv <= 10) return 'Very High';
+      return 'Extreme';
+    };
+
+    const formatHourTime = (t) => {
+      const n = parseInt(t, 10);
+      if (n === 0) return '12:00 AM';
+      const h = Math.floor(n / 100);
+      const m = String(n % 100).padStart(2, '0');
+      return `${h % 12 || 12}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+    };
+
+    /* ============================================
+       CONTEXTS
+       ============================================ */
+    const ThemeCtx = createContext();
+    const WeatherCtx = createContext();
+
+    const ThemeProvider = ({ children }) => {
+      const [theme, setTheme] = useState(() => localStorage.getItem('wg-theme') || 'dark');
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('wg-theme', theme);
+      }, [theme]);
+      const toggle = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+      return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>;
+    };
+
+    const WeatherProvider = ({ children }) => {
+      const [location, setLocation] = useState('');
+      const [activeTab, setActiveTab] = useState('current');
+      return <WeatherCtx.Provider value={{ location, setLocation, activeTab, setActiveTab }}>{children}</WeatherCtx.Provider>;
+    };
+
+    /* ============================================
+       COMMON COMPONENTS
+       ============================================ */
+    const GlassCard = ({ children, className = '', style = {} }) => (
+      <div className={`glass-card ${className}`} style={style}>{children}</div>
+    );
+
+    const Spinner = ({ text = 'Loading...' }) => (
+      <div className="loading-container">
+        <div className="spinner" />
+        <p className="loading-text">{text}</p>
+      </div>
+    );
+
+    const ErrorMsg = ({ title, message }) => (
+      <div className="error-container">
+        <div className="error-icon">⚠️</div>
+        <p className="error-title">{title}</p>
+        {message && <p className="error-message">{message}</p>}
+      </div>
+    );
+
+    const EmptyState = ({ icon = '🌤️', title, subtitle }) => (
+      <div className="empty-container">
+        <div className="empty-icon">{icon}</div>
+        <p className="empty-title">{title}</p>
+        {subtitle && <p className="empty-subtitle">{subtitle}</p>}
+      </div>
+    );
+
+    /* ============================================
+       NAVBAR
+       ============================================ */
+    const TABS = [
+      { id: 'current', label: 'Current', icon: '🌤️' },
+      { id: 'historical', label: 'Historical', icon: '📅' },
+      { id: 'marine', label: 'Marine', icon: '🌊' },
+    ];
+
+    const Navbar = () => {
+      const { theme, toggle } = useContext(ThemeCtx);
+      const { activeTab, setActiveTab } = useContext(WeatherCtx);
+      return (
+        <nav className="navbar">
+          <div className="navbar-brand">
+            <span style={{ fontSize: '1.5rem' }}>🌐</span>
+            <span className="navbar-brand-text">WeatherGlass</span>
+          </div>
+          <div className="navbar-tabs">
+            {TABS.map(t => (
+              <button key={t.id} className={`nav-tab ${activeTab === t.id ? 'active' : ''}`} onClick={() => setActiveTab(t.id)} id={`tab-${t.id}`}>
+                <span>{t.icon}</span>{t.label}
+              </button>
+            ))}
+          </div>
+          <div>
+            <button className="theme-toggle" onClick={toggle} title="Toggle theme" id="theme-toggle-btn">
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+          </div>
+        </nav>
+      );
+    };
+
+    /* ============================================
+       LOCATION SEARCH
+       ============================================ */
+    const LocationSearch = ({ onSearch }) => {
+      const { location, setLocation } = useContext(WeatherCtx);
+      const [val, setVal] = useState(location);
+      const [suggestions, setSuggestions] = useState([]);
+      const [showDrop, setShowDrop] = useState(false);
+      const debounceRef = useRef(null);
+      const wrapRef = useRef(null);
+
+      useEffect(() => {
+        const handler = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setShowDrop(false); };
+        document.addEventListener('mousedown', handler);
+        return () => document.removeEventListener('mousedown', handler);
+      }, []);
+
+      const fetchSuggestions = useCallback(async (q) => {
+        if (q.length < 2) { setSuggestions([]); setShowDrop(false); return; }
+        try {
+          const data = await api.autocomplete(q);
+          if (data.results?.length) { setSuggestions(data.results.slice(0, 6)); setShowDrop(true); }
+          else { setSuggestions([]); setShowDrop(false); }
+        } catch { setSuggestions([]); setShowDrop(false); }
+      }, []);
+
+      const handleChange = (e) => {
+        setVal(e.target.value);
+        clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => fetchSuggestions(e.target.value), 350);
+      };
+
+      const handleSelect = (s) => {
+        const name = `${s.name}, ${s.country}`;
+        setVal(name); setLocation(name); setShowDrop(false); setSuggestions([]);
+        if (onSearch) onSearch(name);
+      };
+
+      const handleSearch = () => {
+        if (!val.trim()) return;
+        setLocation(val.trim()); setShowDrop(false);
+        if (onSearch) onSearch(val.trim());
+      };
+
+      const handleKey = (e) => { if (e.key === 'Enter') handleSearch(); if (e.key === 'Escape') setShowDrop(false); };
+
+      return (
+        <div className="search-section">
+          <div className="search-wrapper" ref={wrapRef}>
+            <div className="search-input-container">
+              <span className="search-icon">📍</span>
+              <input id="location-search-input" type="text" className="search-input"
+                placeholder="Search city, coordinates, or landmark..."
+                value={val} onChange={handleChange} onKeyDown={handleKey} autoComplete="off" />
+              <button className="search-btn" onClick={handleSearch} disabled={!val.trim()} id="search-submit-btn">Search</button>
+            </div>
+            {showDrop && suggestions.length > 0 && (
+              <div className="autocomplete-dropdown">
+                {suggestions.map((s, i) => (
+                  <div key={i} className="autocomplete-item" onClick={() => handleSelect(s)} id={`autocomplete-item-${i}`}>
+                    <span style={{ color: 'var(--text-tertiary)', fontSize: '0.875rem' }}>📍</span>
+                    <span className="autocomplete-item-name">{s.name}</span>
+                    <span className="autocomplete-item-sub">{s.region && `${s.region}, `}{s.country}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================
+       CURRENT WEATHER PAGE
+       ============================================ */
+    const StatCard = ({ icon, label, value, unit, extra }) => (
+      <GlassCard className="stat-card glass-card-sm fade-in">
+        <div className="stat-label"><span>{icon}</span>{label}</div>
+        <div className="stat-value">{value ?? '—'}<span className="stat-unit"> {unit}</span></div>
+        {extra && <div className="stat-extra">{extra}</div>}
+      </GlassCard>
+    );
+
+    const CurrentPage = () => {
+      const { location } = useContext(WeatherCtx);
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState(null);
+
+      const fetch_ = async (loc) => {
+        if (!loc) return;
+        setLoading(true); setError(null);
+        try { setData(await api.current(loc)); }
+        catch (e) { setError(e.message); }
+        finally { setLoading(false); }
+      };
+
+      useEffect(() => { if (location) fetch_(location); }, [location]);
+
+      const cur = data?.current;
+      const loc = data?.location;
+
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <h1 className="page-title">Current Weather</h1>
+            <p className="page-subtitle">Real-time weather conditions for any location</p>
+          </div>
+          <LocationSearch onSearch={fetch_} />
+          {loading && <Spinner text="Fetching current weather..." />}
+          {error && !loading && <GlassCard><ErrorMsg title="Failed to load weather" message={error} /></GlassCard>}
+          {!loading && !error && !data && (
+            <GlassCard><EmptyState icon="🌍" title="Search for a location to see current weather" subtitle="Try a city name, coordinates, or landmark" /></GlassCard>
+          )}
+          {!loading && !error && data && (
+            <>
+              <GlassCard className="current-weather-hero fade-in">
+                <div>
+                  <div className="current-location">📍 {loc?.name}{loc?.region ? `, ${loc.region}` : ''}, {loc?.country}</div>
+                  <div className="current-temp">{cur?.temperature}<sup>°C</sup></div>
+                  <div className="current-description">{cur?.weather_descriptions?.[0] || '—'}</div>
+                  <div className="current-feels">Feels like {cur?.feelslike}°C</div>
+                </div>
+                <div className="current-weather-icon">{getIcon(cur?.weather_code)}</div>
+              </GlassCard>
+
+              <GlassCard className="location-info-bar glass-card-sm fade-in">
+                <div className="location-info-item">🕐 Local time: <strong>{loc?.localtime?.split(' ')[1] || '—'}</strong></div>
+                <div className="location-info-item">📅 <strong>{loc?.localtime?.split(' ')[0] || '—'}</strong></div>
+                <div className="location-info-item">🌐 <strong>{loc?.timezone_id || '—'}</strong></div>
+                <div className="location-info-item">📡 Observed: <strong>{cur?.observation_time || '—'} UTC</strong></div>
+              </GlassCard>
+
+              <div className="stats-grid">
+                <StatCard icon="💧" label="Humidity" value={cur?.humidity} unit="%" />
+                <StatCard icon="💨" label="Wind Speed" value={cur?.wind_speed} unit="km/h" extra={`Direction: ${cur?.wind_dir || '—'}`} />
+                <StatCard icon="🌡️" label="Pressure" value={cur?.pressure} unit="mb" />
+                <StatCard icon="👁️" label="Visibility" value={cur?.visibility} unit="km" />
+                <StatCard icon="☀️" label="UV Index" value={cur?.uv_index} unit="" extra={getUVLabel(cur?.uv_index || 0)} />
+                <StatCard icon="☁️" label="Cloud Cover" value={cur?.cloudcover} unit="%" />
+                <StatCard icon="🌬️" label="Wind Degree" value={cur?.wind_degree} unit="°" />
+                <StatCard icon="🌧️" label="Precipitation" value={cur?.precip} unit="mm" />
+              </div>
+            </>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================
+       HISTORICAL WEATHER PAGE
+       ============================================ */
+    const getYesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().split('T')[0]; };
+    const getDefaultDate = () => { const d = new Date(); d.setDate(d.getDate() - 7); return d.toISOString().split('T')[0]; };
+
+    const HistoricalPage = () => {
+      const { location } = useContext(WeatherCtx);
+      const [date, setDate] = useState(getDefaultDate());
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState(null);
+
+      const fetch_ = async (loc, d) => {
+        const q = loc || location;
+        if (!q || !d) return;
+        setLoading(true); setError(null);
+        try { setData(await api.historical(q, d)); }
+        catch (e) { setError(e.message); }
+        finally { setLoading(false); }
+      };
+
+      const day = data?.historical?.[date];
+      const hourly = day?.hourly || [];
+
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <h1 className="page-title">Historical Weather</h1>
+            <p className="page-subtitle">Past weather conditions for any date and location</p>
+          </div>
+          <LocationSearch onSearch={(loc) => fetch_(loc, date)} />
+          <div className="historical-controls">
+            <div className="date-picker-wrapper">
+              <span className="date-picker-label">📅 Date</span>
+              <input id="historical-date-input" type="date" className="date-input"
+                value={date} max={getYesterday()} min="2008-07-01"
+                onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <button className="fetch-btn" onClick={() => fetch_(location, date)}
+              disabled={!location || !date || loading} id="fetch-historical-btn">
+              {loading ? 'Loading...' : 'Fetch Data'}
+            </button>
+          </div>
+
+          {loading && <Spinner text="Fetching historical weather..." />}
+          {error && !loading && <GlassCard><ErrorMsg title="Failed to load historical data" message={error} /></GlassCard>}
+          {!loading && !error && !data && (
+            <GlassCard><EmptyState icon="📅" title="Select a location and date" subtitle="Historical data available from July 2008 onwards" /></GlassCard>
+          )}
+          {!loading && !error && data && !day && (
+            <GlassCard><ErrorMsg title="No data for this date" message={`Historical data for ${date} is not available. Try a different date.`} /></GlassCard>
+          )}
+          {!loading && !error && data && day && (
+            <>
+              <GlassCard className="location-info-bar glass-card-sm fade-in">
+                <div className="location-info-item">📍 <strong>{data.location?.name}, {data.location?.country}</strong></div>
+                <div className="location-info-item">📅 <strong>{date}</strong></div>
+                <div className="location-info-item">🌡️ Avg: <strong>{day.avgtemp}°C</strong></div>
+                <div className="location-info-item">↕️ <strong>{day.mintemp}°C / {day.maxtemp}°C</strong></div>
+              </GlassCard>
+
+              <div className="historical-summary">
+                {[
+                  { icon: '🌡️', label: 'Avg Temp', value: `${day.avgtemp}°C` },
+                  { icon: '🌡️', label: 'Min Temp', value: `${day.mintemp}°C` },
+                  { icon: '🌡️', label: 'Max Temp', value: `${day.maxtemp}°C` },
+                  { icon: '💧', label: 'Total Precip', value: `${day.totalprecip || 0} mm` },
+                  { icon: '☀️', label: 'UV Index', value: day.uvIndex || '—' },
+                  { icon: '🌅', label: 'Sunrise', value: day.astro?.sunrise || '—' },
+                  { icon: '🌇', label: 'Sunset', value: day.astro?.sunset || '—' },
+                  { icon: '🌙', label: 'Moonrise', value: day.astro?.moonrise || '—' },
+                ].map((item, i) => (
+                  <GlassCard key={i} className="stat-card glass-card-sm fade-in">
+                    <div className="stat-label"><span>{item.icon}</span>{item.label}</div>
+                    <div className="stat-value" style={{ fontSize: '1.25rem' }}>{item.value}</div>
+                  </GlassCard>
+                ))}
+              </div>
+
+              {hourly.length > 0 && (
+                <GlassCard className="fade-in" style={{ padding: 0, overflow: 'hidden' }}>
+                  <div style={{ padding: '20px 24px 12px' }}>
+                    <div className="section-title">⏱️ Hourly Breakdown</div>
+                  </div>
+                  <div className="hourly-table-wrapper">
+                    <table className="hourly-table">
+                      <thead>
+                        <tr>
+                          <th>Time</th><th>Condition</th><th>Temp</th>
+                          <th>Feels Like</th><th>Humidity</th><th>Wind</th>
+                          <th>Precip</th><th>Visibility</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {hourly.map((h, i) => (
+                          <tr key={i}>
+                            <td>{formatHourTime(h.time)}</td>
+                            <td>{getIcon(h.weather_code)} <span style={{ color: 'var(--text-secondary)', fontSize: '0.8125rem' }}>{h.weather_descriptions?.[0] || '—'}</span></td>
+                            <td><strong>{h.temperature}°C</strong></td>
+                            <td>{h.feelslike}°C</td>
+                            <td>{h.humidity}%</td>
+                            <td>{h.wind_speed} km/h {h.wind_dir}</td>
+                            <td>{h.precip} mm</td>
+                            <td>{h.visibility} km</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </GlassCard>
+              )}
+            </>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================
+       MARINE WEATHER PAGE
+       ============================================ */
+    const MarinePage = () => {
+      const { location } = useContext(WeatherCtx);
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState(null);
+
+      const fetch_ = async (loc) => {
+        const q = loc || location;
+        if (!q) return;
+        setLoading(true); setError(null);
+        try { setData(await api.marine(q)); }
+        catch (e) { setError(e.message); }
+        finally { setLoading(false); }
+      };
+
+      const day = data?.weather?.[0];
+      const h = day?.hourly?.[0] || {};
+      const tides = day?.tides?.[0]?.tide_data || [];
+
+      return (
+        <div className="fade-in">
+          <div className="page-header">
+            <h1 className="page-title">Marine Weather</h1>
+            <p className="page-subtitle">Ocean and coastal conditions including waves and tides</p>
+          </div>
+          <LocationSearch onSearch={fetch_} />
+
+          {loading && <Spinner text="Fetching marine weather..." />}
+          {error && !loading && (
+            <GlassCard><ErrorMsg title="Failed to load marine data" message={error + ' — Marine data may not be available for inland locations.'} /></GlassCard>
+          )}
+          {!loading && !error && !data && (
+            <GlassCard><EmptyState icon="🌊" title="Search for a coastal location" subtitle="Marine weather includes wave height, period, direction, and tide data" /></GlassCard>
+          )}
+          {!loading && !error && data && (
+            <>
+              <GlassCard className="location-info-bar glass-card-sm fade-in">
+                <div className="location-info-item">📍 <strong>{data.nearest_area?.[0]?.areaName?.[0]?.value || location}</strong></div>
+                <div className="location-info-item">🌐 <strong>{data.nearest_area?.[0]?.country?.[0]?.value || '—'}</strong></div>
+                <div className="location-info-item">📅 <strong>{day?.date || '—'}</strong></div>
+              </GlassCard>
+
+              <div className="marine-grid">
+                {[
+                  { icon: '🌊', label: 'Wave Height', value: h.sigHeight_m, unit: 'm' },
+                  { icon: '⏱️', label: 'Wave Period', value: h.swellPeriod_secs, unit: 's' },
+                  { icon: '🧭', label: 'Wave Direction', value: h.swellDir, unit: '°' },
+                  { icon: '💨', label: 'Wind Speed', value: h.windspeedKmph, unit: 'km/h' },
+                  { icon: '🌬️', label: 'Wind Direction', value: h.winddir16Point, unit: '' },
+                  { icon: '🌡️', label: 'Water Temp', value: h.waterTemp_C, unit: '°C' },
+                  { icon: '📊', label: 'Swell Height', value: h.swellHeight_m, unit: 'm' },
+                  { icon: '🌀', label: 'Swell Dir', value: h.swellDir16Point, unit: '' },
+                ].map((item, i) => (
+                  <GlassCard key={i} className="marine-stat-card glass-card-sm fade-in">
+                    <div className="marine-icon">{item.icon}</div>
+                    <div className="marine-label">{item.label}</div>
+                    <div className="marine-value">{item.value ?? '—'}<span className="marine-unit"> {item.unit}</span></div>
+                  </GlassCard>
+                ))}
+              </div>
+
+              {day?.hourly?.length > 0 && (
+                <GlassCard className="fade-in" style={{ padding: 0, overflow: 'hidden', marginBottom: 'var(--space-lg)' }}>
+                  <div style={{ padding: '20px 24px 12px' }}>
+                    <div className="section-title">⏱️ Hourly Marine Conditions</div>
+                  </div>
+                  <div className="hourly-table-wrapper">
+                    <table className="hourly-table">
+                      <thead>
+                        <tr>
+                          <th>Time</th><th>Wave Height</th><th>Wave Period</th>
+                          <th>Swell Height</th><th>Wind Speed</th><th>Wind Dir</th><th>Water Temp</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {day.hourly.map((hr, i) => (
+                          <tr key={i}>
+                            <td>{formatHourTime(hr.time)}</td>
+                            <td><strong>{hr.sigHeight_m} m</strong></td>
+                            <td>{hr.swellPeriod_secs} s</td>
+                            <td>{hr.swellHeight_m} m</td>
+                            <td>{hr.windspeedKmph} km/h</td>
+                            <td>{hr.winddir16Point}</td>
+                            <td>{hr.waterTemp_C}°C</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </GlassCard>
+              )}
+
+              {tides.length > 0 && (
+                <div className="fade-in">
+                  <div className="section-title">🌊 Tide Information</div>
+                  <div className="tide-grid">
+                    {tides.map((tide, i) => (
+                      <GlassCard key={i} className="tide-card glass-card-sm">
+                        <div className="tide-type">{tide.tide_type === 'HIGH' ? '⬆️ High Tide' : '⬇️ Low Tide'}</div>
+                        <div className="tide-time">{tide.tideTime}</div>
+                        <div className="tide-height">{tide.tideHeight_mt} m</div>
+                      </GlassCard>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================
+       ROOT APP
+       ============================================ */
+    const App = () => {
+      const { activeTab } = useContext(WeatherCtx);
+      return (
+        <>
+          <Navbar />
+          <main className="main-content">
+            {activeTab === 'current' && <CurrentPage />}
+            {activeTab === 'historical' && <HistoricalPage />}
+            {activeTab === 'marine' && <MarinePage />}
+          </main>
+        </>
+      );
+    };
+
+    const Root = () => (
+      <ThemeProvider>
+        <WeatherProvider>
+          <App />
+        </WeatherProvider>
+      </ThemeProvider>
+    );
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+  </script>
+</body>
+
+</html>
